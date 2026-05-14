@@ -1,0 +1,36 @@
+body {
+    background-color: #EEEEEE;
+}
+
+.bg-body-tertiary {
+    
+    background-color: #2FA084 !important;
+}
+
+.btn-primary {
+    --bs-btn-color: #EEEEEE;
+    --bs-btn-bg: #1F6F5F;
+    --bs-btn-border-color: #6FCF97;
+    --bs-btn-hover-bg: #6FCF97;
+    --bs-btn-hover-border-color: #1F6F5F;
+}
+
+.bg-body-secondary {
+    --bs-bg-opacity: 1;
+    background-color: #6FCF97 !important;
+}
+
+.fs-4 {
+    font-size: calc(2.175rem + .3vw) !important;
+    border-radius: 5%;
+}
+
+.jk {
+    display: flex;
+    height: 100%;
+    width: 5%;
+    flex-direction: row;
+    justify-content: center;
+
+    
+}
