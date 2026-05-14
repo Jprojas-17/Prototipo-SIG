@@ -1,0 +1,19 @@
+body {
+    background: #EEEE;
+    margin: 0;
+}
+
+.contenedorjk {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    
+}
+
+.text-bg-dark {
+    color: #fff !important;
+    background-color: #1F6F5F !important;
+}
+
+
+

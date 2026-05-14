@@ -1,0 +1,167 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GEOMAP - SIG Forestal</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- 1. LEAFLET CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <!-- Leaflet Draw CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css" />
+
+    <style>
+        .contenedorjk {
+            display: flex;
+            height: 100vh;
+        }
+
+        .sidebarjk {
+            min-width: 280px;
+        }
+
+        .contenedor_dos {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            flex-grow: 1;
+        }
+
+        /* Tu ajuste del 80% para el mapa */
+        #map {
+            height: 80%;
+            width: 100%;
+        }
+
+        /* Estilo para el área de resultados (el 20% restante aprox) */
+        .panel-resultados {
+            height: 20%;
+            background-color: #f8f9fa;
+            border-top: 2px solid #dee2e6;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="contenedorjk">
+        <!-- Tu Sidebar -->
+        <div class="d-flex flex-column flex-shrink-0 p-3 text-bg-dark sidebarjk">
+            <span class="fs-4">SIG Forestal</span>
+            <hr>
+            <ul class="nav nav-pills flex-column mb-auto">
+                <li class="nav-item"><a href="{% url 'home' %}" class="nav-link active">Home</a></li>
+                <li><a href="#" class="nav-link text-white">Planificación</a></li>
+                <li><a href="#" class="nav-link text-white">Reportes</a></li>
+                <hr>
+                <li><a href="#" class="nav-link text-white" id="btn-dibujar">Dibujar nuevo lote</a></li>
+            </ul>
+        </div>
+
+        <!-- 2. CONTENEDOR DEL MAPA Y RESULTADOS -->
+        <div class="contenedor_dos">
+            <div id="map"></div>
+
+            <!-- PANEL DE RESULTADOS ABAJO -->
+            <div class="panel-resultados">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <h4>Análisis Territorial</h4>
+                        <p class="mb-0">Área seleccionada: <span id="resultado-ha"
+                                class="badge bg-success fs-5">0.00</span> <strong>Hectáreas</strong></p>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <button class="btn btn-primary" onclick="location.reload()">Limpiar Capas</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. LEAFLET JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- 2. LEAFLET DRAW JS (Importante: después de Leaflet principal) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+
+    <!-- 3. SCRIPT PARA INICIALIZAR EL MAPA Y DIBUJO -->
+    <script>
+        // Inicialización básica
+        var map = L.map('map').setView([-2.1287, -79.5911], 13);
+
+        var osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap'
+        });
+
+        var satelite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            attribution: 'Tiles &copy; Esri'
+        });
+
+        satelite.addTo(map);
+
+        var baseMaps = {
+            "Satélite": satelite,
+            "Mapa Callejero": osm
+        };
+        L.control.layers(baseMaps).addTo(map);
+
+        // --- FUNCIONALIDAD DE DIBUJO ---
+
+        // Capa donde se guardarán los polígonos dibujados
+        var drawnItems = new L.FeatureGroup();
+        map.addLayer(drawnItems);
+
+        // Configuración de las herramientas de dibujo
+        var drawControl = new L.Control.Draw({
+            edit: {
+                featureGroup: drawnItems
+            },
+            draw: {
+                polygon: {
+                    allowIntersection: false,
+                    showArea: true
+                },
+                rectangle: true,
+                circle: false,
+                marker: false,
+                polyline: false,
+                circlemarker: false
+            }
+        });
+        map.addControl(drawControl);
+
+        // Evento que se dispara al terminar de dibujar
+        map.on(L.Draw.Event.CREATED, function (event) {
+            var layer = event.layer;
+            drawnItems.addLayer(layer);
+
+            // Calcular el área si es un polígono o rectángulo
+            if (layer instanceof L.Polygon) {
+                var latlngs = layer.getLatLngs()[0];
+                var areaM2 = L.GeometryUtil.geodesicArea(latlngs);
+
+                // Conversión a Hectáreas
+                var hectareas = (areaM2 / 10000).toFixed(2);
+
+                // Actualizar el texto en el panel de abajo
+                document.getElementById('resultado-ha').innerText = hectareas;
+
+                // Popup informativo
+                layer.bindPopup("Lote Registrado: " + hectareas + " Ha").openPopup();
+
+                // Tip de ingeniería: Esto es lo que enviarías a Django vía POST o Fetch
+                console.log("GeoJSON generado:", JSON.stringify(layer.toGeoJSON()));
+            }
+        });
+    </script>
+</body>
+
+</html>

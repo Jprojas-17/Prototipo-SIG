@@ -8,7 +8,7 @@
     <title>SIG</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-    <link rel="stylesheet" href="{% static 'utilities.css' %}">
+    <link rel="stylesheet" href="{% static 'css/utilities.css' %}">
 </head>
 <body>
     
@@ -16,7 +16,7 @@
         <div class="container-fluid">
             <div class="jk ms-2">
                 
-                <a class="navbar-brand p-2" href="#">
+                <a class="navbar-brand p-2" href="{% url 'home' %}">
                     SIG
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-tree"
                         viewBox="0 0 16 16">
@@ -33,7 +33,7 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav">
                     <li class="nav-item">
-                        <a class="nav-link active" aria-current="page" href="#">Inicio</a>
+                        <a class="nav-link active" aria-current="page" href="{% url 'home' %}">Inicio</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="#">Sobre nosotros</a>
@@ -54,7 +54,7 @@
                     de geolocalización, y dibujado vectorial de manera simplificada para calculo de hectarias, y administración
                     de datos completa.
                 </p>
-                <div class="d-grid gap-2 d-md-flex justify-content-md-start"> <a href="#" type="button"
+                <div class="d-grid gap-2 d-md-flex justify-content-md-start"> <a href="{% url 'geomap' %}" type="button"
                         class="btn btn-primary btn-lg px-4 me-md-2">Probar ahora</a> <a href="https://www.youtube.com/watch?v=B4LvDiIi128&list=RDB4LvDiIi128&start_radio=1" type="button"
                         class="btn btn-outline-secondary btn-lg px-4">Tutorial</a> </div>
             </div>
